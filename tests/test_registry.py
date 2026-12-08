@@ -207,10 +207,10 @@ class TestLocalRegistry:
         assert registry.resolve_id("abcdefgh-nonhex") is None
 
     def test_resolve_id_rejects_uppercase_matching_stored_id(self, registry):
-        model = make_model()
-        passport_id = registry.register_model(model)
-        assert registry.resolve_id(passport_id[:12]) == passport_id
-        assert registry.resolve_id(passport_id[:12].upper()) is None
+        passport_id = "abcdef12" + "0" * 56
+        (registry.models_dir / f"{passport_id}.json").write_text("{}", encoding="utf-8")
+        assert registry.resolve_id("abcdef12") == passport_id
+        assert registry.resolve_id("ABCDEF12") is None
 
 # [Rule] Test ambiguous prefix raises ValueError
     def test_resolve_id_ambiguous_raises_value_error(self, registry):
