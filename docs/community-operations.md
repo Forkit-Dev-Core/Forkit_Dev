@@ -35,8 +35,9 @@ and future capabilities clearly distinguished.
 | Release owner and independent verifier | Accept their roles explicitly; record source, ZIP digest, provenance and observed Windows behavior | Release readiness requires both technical evidence and the recorded human verification. |
 | Integration operator | Own deployment, destination configuration, credentials, delivery reliability and escalation routing | Must be identified before live delivery; production changes need the owner's authorization. |
 
-The current independent review requests name `arpitasarker01`; that is a request,
-not an assertion that Arpita has accepted an ongoing reviewer or on-call role.
+The current review requests name the account `arpitasarker01`; that identifies
+the destination account, not proof that a human has reviewed the work or accepted
+an ongoing reviewer or on-call role.
 Keep accepted owners and temporary assignments in issues and the status page.
 
 ## Agent working agreement
@@ -52,6 +53,11 @@ Use the authenticated actor appropriate to the task, preserve original commit
 authorship, and identify agent-prepared corrective commits as such. Inspect the
 actual GitHub author and pushing actor when recording work; do not infer them
 from an account nickname. Never switch accounts to simulate independent review.
+
+Agent PR reviews are **COMMENT only**, containing findings or a clean assessment
+with the inspected head and checks actually performed. An agent must never submit
+**APPROVE** or **REQUEST_CHANGES** under any account. Only a human grants approval;
+an account name, pushing actor or agent-generated comment is not human sign-off.
 
 An agent may inspect and prepare code, tests, review evidence and workflow
 authorization requests. It may authorize an individual untrusted workflow run
@@ -100,6 +106,8 @@ authority to expand the user's task.
    evidence with a concrete next action. Escalation thresholds and on-call owners
    must be agreed before enabling timed notifications; none are established by
    this charter.
+   Read CI when a result is needed; avoid continuous check polling and repeated
+   reminder comments without a meaningful change.
 6. Deliver one useful incident update per meaningful change through the existing
    integration. Implement durable per-destination receipts, retries, deduplication
    and recovery before calling delivery reliable. A printed JSON event is not a
