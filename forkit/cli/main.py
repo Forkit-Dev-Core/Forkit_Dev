@@ -145,11 +145,59 @@ def _build_hosted_proof_url(source_url: str | None) -> str | None:
 
 # ── register ──────────────────────────────────────────────────────────────────
 
+
+def _format_schema_error(exc: Exception) -> str:
+    """Format validation or schema errors into a short single-line message."""
+    errors_fn = getattr(exc, "errors", None)
+    if callable(errors_fn):
+        parts = []
+        for err in errors_fn():
+            loc = ".".join(str(p) for p in err.get("loc", ())) or "<root>"
+            message = " ".join(str(err.get('msg', 'invalid')).split())
+            parts.append(f"{loc}: {message}")
+        if parts:
+            return "; ".join(parts)
+    return " ".join(str(exc).split())
+
+
+def _load_passport_from_yaml(yaml_file: Path, passport_cls):
+    """Load and validate a passport from a YAML file, exiting 1 on error."""
+    try:
+        raw_text = yaml_file.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        typer.echo(f"Error: file not found: {yaml_file}", err=True)
+        raise typer.Exit(1) from None
+    except UnicodeError:
+        typer.echo(f"Error: cannot read {yaml_file}: expected UTF-8 text", err=True)
+        raise typer.Exit(1) from None
+    except OSError as exc:
+        typer.echo(f"Error: cannot read {yaml_file}: {exc}", err=True)
+        raise typer.Exit(1) from None
+
+    try:
+        data = yaml.safe_load(raw_text)
+    except yaml.YAMLError as exc:
+        problem = " ".join(str(getattr(exc, "problem", None) or "could not parse document").split())
+        mark = getattr(exc, "problem_mark", None)
+        location = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
+        typer.echo(f"Error: invalid YAML in {yaml_file}: {problem}{location}", err=True)
+        raise typer.Exit(1) from None
+
+    if not isinstance(data, dict):
+        typer.echo(f"Error: expected a YAML mapping in {yaml_file}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        return passport_cls.from_dict(data)
+    except (ValueError, TypeError) as exc:
+        typer.echo(f"Error: invalid {passport_cls.__name__} in {yaml_file}: {_format_schema_error(exc)}", err=True)
+        raise typer.Exit(1) from None
+
+
 @reg_app.command("model")
 def register_model(yaml_file: Path = _MODEL_YAML_ARGUMENT):
     """Register a model passport from a YAML file."""
-    data = yaml.safe_load(yaml_file.read_text())
-    passport = ModelPassport.from_dict(data)
+    passport = _load_passport_from_yaml(yaml_file, ModelPassport)
     pid = _registry().register_model(passport)
     typer.echo(f"Registered model: {pid}")
 
@@ -157,8 +205,7 @@ def register_model(yaml_file: Path = _MODEL_YAML_ARGUMENT):
 @reg_app.command("agent")
 def register_agent(yaml_file: Path = _AGENT_YAML_ARGUMENT):
     """Register an agent passport from a YAML file."""
-    data = yaml.safe_load(yaml_file.read_text())
-    passport = AgentPassport.from_dict(data)
+    passport = _load_passport_from_yaml(yaml_file, AgentPassport)
     pid = _registry().register_agent(passport)
     typer.echo(f"Registered agent: {pid}")
 
