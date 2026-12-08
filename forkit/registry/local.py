@@ -161,9 +161,6 @@ class LocalRegistry:
         if not isinstance(prefix, str):
             return None
         
-        # Normalize prefix to lowercase
-        prefix = prefix.lower()
-        
         # Accept only lowercase hex prefixes of at least 8 characters
         if len(prefix) < 8 or not all(c in "0123456789abcdef" for c in prefix):
             return None

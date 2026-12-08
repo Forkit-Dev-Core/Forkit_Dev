@@ -203,7 +203,14 @@ class TestLocalRegistry:
     def test_resolve_id_too_short_or_non_hex_rejected(self, registry):
         assert registry.resolve_id("abc") is None  # Too short (< 8)
         assert registry.resolve_id("ABCDEFGH1234") is None  # Uppercase not allowed
+        assert registry.resolve_id("ABCDEF12") is None  # Valid hex, but uppercase
         assert registry.resolve_id("abcdefgh-nonhex") is None
+
+    def test_resolve_id_rejects_uppercase_matching_stored_id(self, registry):
+        model = make_model()
+        passport_id = registry.register_model(model)
+        assert registry.resolve_id(passport_id[:12]) == passport_id
+        assert registry.resolve_id(passport_id[:12].upper()) is None
 
 # [Rule] Test ambiguous prefix raises ValueError
     def test_resolve_id_ambiguous_raises_value_error(self, registry):
