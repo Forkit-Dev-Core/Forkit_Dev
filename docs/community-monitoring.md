@@ -1,7 +1,8 @@
 # Community monitoring integration
 
-Start with the [operating charter](community-operations.md) for the vision and
-responsibilities and the [dated status](community-status.md) for the current handoff.
+The [operating charter and dated maintainer handoff](https://github.com/Forkit-Dev-Core/Forkit_Dev/pull/36)
+are proposed separately from this integration implementation. Read them for the
+vision, responsibilities and current work before configuring delivery.
 
 The optional `examples/community_monitor.py` is a read-only event producer for a
 unified GitHub, Slack and Discord service. It uses Core's existing `HashEngine`
