@@ -1,5 +1,8 @@
 # Community monitoring integration
 
+Start with the [operating charter](community-operations.md) for the vision and
+responsibilities and the [dated status](community-status.md) for the current handoff.
+
 The optional `examples/community_monitor.py` is a read-only event producer for a
 unified GitHub, Slack and Discord service. It uses Core's existing `HashEngine`
 to fingerprint normalized observations. A fingerprint records evidence consistency;
