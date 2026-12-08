@@ -497,6 +497,8 @@ Contributors worldwide are welcome, including first-time contributors, researche
 - [Discussions](https://github.com/Forkit-Dev-Core/Forkit_Dev/discussions) for questions and shared experiments
 - [Pull requests](https://github.com/Forkit-Dev-Core/Forkit_Dev/pulls) for contribution review
 - [Security policy](./SECURITY.md) for private vulnerability reports
+- [Community operating charter](docs/community-operations.md) for the vision, agent responsibilities and human decisions
+- [Dated maintainer status](docs/community-status.md) for the current queue and next responsible roles
 
 Use synthetic data in examples, screenshots, and bug reports. Share only material you have permission to publish.
 
