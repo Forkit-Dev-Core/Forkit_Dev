@@ -141,6 +141,7 @@ pip install "forkit-core @ git+https://github.com/Forkit-Dev-Core/Forkit_Dev.git
 | Try the LangGraph adapter | Advanced | `python examples/langgraph_sync_quickstart.py` |
 | Try the LangChain adapter | Advanced | `python examples/langchain_sync_quickstart.py` |
 | Try the OpenClaw adapter | Advanced | `python examples/openclaw_quickstart.py` |
+| Produce community monitoring events for Slack and Discord | Advanced | [Optional GitHub monitor](docs/community-monitoring.md) |
 | Explore the browser UI prototype | Early | `cd web && npm install && npm run dev` |
 
 ## Forkit Core and Footprints
