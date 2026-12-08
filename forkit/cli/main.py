@@ -153,10 +153,11 @@ def _format_schema_error(exc: Exception) -> str:
         parts = []
         for err in errors_fn():
             loc = ".".join(str(p) for p in err.get("loc", ())) or "<root>"
-            parts.append(f"{loc}: {err.get('msg', 'invalid')}")
+            message = " ".join(str(err.get('msg', 'invalid')).split())
+            parts.append(f"{loc}: {message}")
         if parts:
             return "; ".join(parts)
-    return str(exc)
+    return " ".join(str(exc).split())
 
 
 def _load_passport_from_yaml(yaml_file: Path, passport_cls):
@@ -166,6 +167,9 @@ def _load_passport_from_yaml(yaml_file: Path, passport_cls):
     except FileNotFoundError:
         typer.echo(f"Error: file not found: {yaml_file}", err=True)
         raise typer.Exit(1) from None
+    except UnicodeError:
+        typer.echo(f"Error: cannot read {yaml_file}: expected UTF-8 text", err=True)
+        raise typer.Exit(1) from None
     except OSError as exc:
         typer.echo(f"Error: cannot read {yaml_file}: {exc}", err=True)
         raise typer.Exit(1) from None
@@ -173,7 +177,10 @@ def _load_passport_from_yaml(yaml_file: Path, passport_cls):
     try:
         data = yaml.safe_load(raw_text)
     except yaml.YAMLError as exc:
-        typer.echo(f"Error: invalid YAML in {yaml_file}: {exc}", err=True)
+        problem = " ".join(str(getattr(exc, "problem", None) or "could not parse document").split())
+        mark = getattr(exc, "problem_mark", None)
+        location = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
+        typer.echo(f"Error: invalid YAML in {yaml_file}: {problem}{location}", err=True)
         raise typer.Exit(1) from None
 
     if not isinstance(data, dict):
